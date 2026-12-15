@@ -1,0 +1,26 @@
+version: '3.9'
+
+services:
+  byron:
+    image: ghcr.io/javiergualpa15/ci-cd-cuarto-a:1.0.0
+    networks:
+      - traefik-public
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.javier.entrypoints=http"
+        - "traefik.http.routers.javier.rule=Host(`javier.javierrm.com`)"
+        - "traefik.http.middlewares.byron-https-redirect.redirectscheme.scheme=https"
+        - "traefik.http.routers.javier.middlewares=byron-https-redirect"
+        - "traefik.http.routers.javier-secure.entrypoints=https"
+        - "traefik.http.routers.javier-secure.rule=Host(`javier.javierrm.com`)"
+        - "traefik.http.routers.javier-secure.tls=true"
+        - "traefik.http.routers.javier-secure.tls.certresolver=http"
+        - "traefik.http.routers.javier-secure.service=byron"
+        - "traefik.http.services.javier.loadbalancer.server.port=5000"
+        - "traefik.docker.network=traefik-public"
+
+networks:
+  traefik-public:
+    external: true
